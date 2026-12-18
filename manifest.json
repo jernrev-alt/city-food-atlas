@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "城市食记 · 分店查询助手",
+  "version": "2.0.0",
+  "description": "配合本地城市食记，按所选城市和店名打开大众点评，回传当前搜索页可见的门店名、门店编号与暂停营业标记。",
+  "permissions": ["storage"],
+  "background": {"service_worker":"extension-worker.js"},
+  "content_scripts": [
+    {"matches":["file:///*.atlas.html","file:///*/%E6%B2%AA%E4%B8%8A%E9%A3%9F%E8%AE%B0.html","file:///*/沪上食记.html"],"js":["extension-atlas.js"],"run_at":"document_idle"},
+    {"matches":["https://www.dianping.com/search/keyword/*"],"js":["extension-results.js"],"run_at":"document_idle"}
+  ]
+}

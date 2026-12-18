@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>城市食记 · 选一张地图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,sans-serif;color:#253b33;background:#faf8f1}main{max-width:1040px;margin:auto;padding:5vh 5vw}header,footer{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}header{border-bottom:1px solid #cccec2;padding-bottom:18px}header b{font:700 22px Georgia,serif;letter-spacing:.12em}header b:before{content:'◉';color:#be482e;margin-right:10px}small,.code,footer{font-size:12px;letter-spacing:.07em;color:#52685e}
+h1,strong{font-family:'Songti SC','Noto Serif SC',serif}h1{font-size:clamp(32px,5vw,56px);line-height:1.2;margin:7vh 0 14px}p{color:#5d6d63;margin:0 0 26px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:16px;margin:30px 0}
+a{color:#215e51;text-underline-offset:4px}a.city{display:flex;flex-direction:column;text-decoration:none;border:1px solid #deded5;background:#fffdf8;border-radius:16px;padding:24px;position:relative;overflow:hidden;transition:.18s}
+.city:before{content:'';position:absolute;right:-50px;top:-60px;width:150px;height:150px;border:1px solid currentColor;border-radius:50%;box-shadow:0 0 0 10px #fffdf8,0 0 0 11px currentColor,0 0 0 22px #fffdf8,0 0 0 23px currentColor;opacity:.16}
+.city:nth-child(3n+2){color:#ad462d}.city:nth-child(3n){color:#395f83}.city:hover,.city:focus-visible{transform:translateY(-3px);border-color:currentColor}
+strong{font-size:34px;letter-spacing:.05em;line-height:1.25;margin:30px 0 5px;overflow-wrap:anywhere}.city span{font-size:13px;color:#5a6e62}.city b{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e3e4da;padding-top:14px;margin-top:24px;font-size:15px}i{font:20px system-ui}
+details{border-block:1px solid #cccec2;padding:18px 0}summary{cursor:pointer;font-weight:600}details p{margin:10px 0 0;font-size:14px}footer{margin-top:22px}footer a{letter-spacing:0}
+@media(max-width:620px){main{padding:25px 20px}h1{margin-top:35px}section{gap:12px}a.city{padding:16px 20px}strong{margin:7px 0 2px;font-size:27px}.city b{margin-top:10px;padding-top:8px}header small{font-size:10px}}
+</style>
+<main><header><b>城市食记</b><small>CITY FOOD ATLAS</small></header>
+<h1>今天，在哪座城吃饭？</h1><p>选一张离线地图。记下喜欢的店，或从当前位置找一顿饭。</p>
+<section><!--CARDS--></section>
+<details><summary>这里没有我的城市</summary><p>已有城市页面？直接用浏览器打开 <code>.atlas.html</code> 文件。想自己做地图，可从 <a href="https://download.geofabrik.de/" rel="noreferrer" target="_blank">Geofabrik</a> 下载所在省或地区的 .osm.pbf 文件，按 <a href="README.md">制作指南</a> 选取中心和范围。只需制作一次，就能把整张空白地图发给朋友。</p></details>
+<footer><span>各城市分别保存 · 换设备前请导出备份</span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 贡献者 · ODbL</a></footer></main></html>

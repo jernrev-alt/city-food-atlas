@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta name="food-atlas" content="3"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fbf9f1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>沪上食记 · 我的上海美食地图</title><style>%%CSS%%</style></head>
+<body>
+<header><div class="logo"><svg viewBox="0 0 65 61" width="55" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 32h54c-3 13-13 20-27 20S7 45 4 32Zm0 0q20-7 54 0M22 55h19M10 39h42M32 30 59 4M37 31 63 10M15 23c-8-6 6-9 0-16M25 21c-8-6 6-10 0-17"/><path d="M15 43q17 9 32 0" stroke-width="4"/></svg><div><h1>沪上食记</h1><small>SHANGHAI FOOD JOURNAL</small></div></div>
+<div class="headright"><span class="offline" id="storage">正在打开本地食记</span><button id="share" class="iconText" aria-label="分享食记"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V2m-6 6 6-6 6 6M4 11v10h16V11"/></svg><span>分享食记</span></button><button class="iconText" id="backup" aria-label="备份与恢复"><i data-i="box"></i><span>备份与恢复</span></button><button class="red" id="add"><i data-i="plus"></i>记一家</button></div></header>
+<main><aside>
+<div class="sheet"><button id="sheet" aria-label="展开或收起店铺列表" aria-expanded="false"><span id="sheetLabel"></span></button></div>
+<div class="tabs"><button id="mine">我的食记 <b id="count">0</b></button><button id="explore">地图找店</button></div>
+<section id="filters"><div class="search"><i data-i="search"></i><input type="search" id="query" placeholder="搜店名、推荐菜或手记" aria-label="查找店铺"></div>
+<div class="choices"><label><select id="category" aria-label="按类型筛选"></select></label><label id="priceBox"><select id="price" aria-label="按人均价格筛选"><option value="">全部人均</option><option value="0:30">30 元及以下</option><option value="30:60">超 30 至 60 元</option><option value="60:100">超 60 至 100 元</option><option value="100:200">超 100 至 200 元</option><option value="200:">超过 200 元</option><option value="custom">自定区间</option><option value="unknown">未记价格</option></select></label><label id="areaBox"><select id="area" aria-label="按区域筛选"></select></label></div>
+<div id="range" hidden><input id="min" type="number" min="0" max="999999" placeholder="最低 ¥" aria-label="最低人均"><span>至</span><input id="max" type="number" min="0" max="999999" placeholder="最高 ¥" aria-label="最高人均"></div>
+<div class="choices"><label><select id="chain" aria-label="筛选连锁"><option value="">全部店铺</option><option value="yes">只看连锁</option><option value="no">只看独立店</option><option value="unknown">待确认</option></select></label>
+<label><select id="radius" aria-label="直线距离范围"><option value="">不限距离</option><option value="500">500 米内</option><option value="1000">1 公里内</option><option value="3000">3 公里内</option><option value="5000">5 公里内</option><option value="10000">10 公里内</option><option value="custom">自定距离</option></select></label></div>
+<div id="originBar"><button id="gpsInList">我的位置</button><button id="chooseOrigin">地图选点</button><button id="anchor" class="link">◎ 以图心为起点</button><button id="release" hidden>取消固定</button><label hidden id="kmBox"><input type="number" id="km" min=".1" max="200" step=".1" value="2"> 公里</label></div>
+<div id="states"><button data-s="" class="on">全部</button><button data-s="想去">想去</button><button data-s="吃过">吃过</button><button data-s="还想去">还想去</button></div><label id="expandBox" hidden><input type="checkbox" id="expand" checked> 显示同品牌分店 · 默认淡色小点</label><label id="oldBox" hidden><input type="checkbox" id="includeOld"> 含暂停营业和待核实旧址</label></section>
+<div id="allBrands" hidden><button class="link" id="branchQueue" hidden></button><button id="chainList" class="link">查全部连锁分店</button></div><div class="sub"><span id="caption"></span><select id="sort" aria-label="排序"><option value="recent">最近记录</option><option value="low">人均从低到高</option><option value="high">人均从高到低</option><option value="score">评分优先</option><option value="near">距离优先</option></select><button class="link" id="reset">清空筛选</button></div>
+<div id="list"></div><div class="foot" id="foot"></div>
+</aside>
+<section id="stage" aria-label="上海美食地图">
+<canvas id="map" aria-label="上海离线地图，拖动平移，滚轮或双指缩放，点击地图选点" tabindex="0"></canvas>
+<div class="tools"><div id="finder"><div class="search"><i data-i="search"></i><input type="search" id="locate" placeholder="搜地点、店名或街道" aria-label="搜索地图位置"></div><div id="found" hidden></div></div><button id="tongji" class="float">回到中心</button></div>
+<div id="legend" class="float"><span></span><b id="legendText">本地图录</b></div>
+<div class="controls"><button title="查看全部标记" id="fit" aria-label="查看全部标记"><i data-i="fit"></i></button><button id="zoomIn" aria-label="放大"><i data-i="plus"></i></button><button id="zoomOut" aria-label="缩小"><i data-i="minus"></i></button></div>
+<div id="nearTools">
+<div class="nearRow"><button id="gps" class="float" title="获取一次当前位置，按直线距离查找周边店铺"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span>我的位置</span></button>
+<button id="around" class="float">⌖ 选点搜附近</button></div>
+<div id="gpsNote" class="float" hidden><span role="status" aria-live="polite"></span><button aria-label="收起定位提示">×</button></div></div>
+<div id="areaBar" class="float" hidden><strong id="areaLabel"></strong><button data-m="500">500 米</button><button data-m="1000">1 公里</button><button data-m="3000">3 公里</button><button id="clearArea" aria-label="退出范围搜索">×</button></div>
+<div id="brandBar" hidden class="float"><b></b><button id="fitBrand">查看全部</button><button id="quitBrand" aria-label="退出分店高亮">×</button></div>
+<div id="aim" hidden></div><div id="aimBar" class="float" hidden><span>点地图或拖动地图调整圆心</span><select id="aimMode" aria-label="搜索范围"><option value="mine">我的食记</option><option value="explore">地图找店</option></select><select id="aimRadius" aria-label="选点搜索半径"><option value="500">500 米</option><option value="1000" selected>1 公里</option><option value="3000">3 公里</option><option value="5000">5 公里</option><option value="10000">10 公里</option><option value="custom">自定</option></select><input hidden id="aimKM" required type="number" value="2" min=".1" max="200" step=".1" aria-label="自定公里"><button id="abortAim">取消</button><button id="confirmAim" class="red">搜附近</button></div>
+<div id="scale"></div><div class="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap 贡献者</a> · <a href="https://download.geofabrik.de/asia/china/shanghai.html" target="_blank" rel="noreferrer">Geofabrik</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL</a></div>
+<div id="pick" hidden><span id="pickText">在地图上点选店铺位置</span><button id="cancelPick">取消</button><button id="usePoint" class="red">使用此位置</button></div>
+<div id="loading">正在展开上海地图…</div>
+</section></main>
+<dialog id="detail"><div id="content"></div></dialog>
+<dialog id="edit"><form id="record"><div class="title"><h2 id="editTitle">记一家店</h2><button type="button" class="close" aria-label="关闭">×</button></div>
+<div class="formbody"><div class="where"><i data-i="pin"></i><span id="coords"></span><button type="button" id="move" class="link">重新选点</button></div>
+<label class="full">店名 *<input name="name" required maxlength="100" placeholder="店名和分店名"></label>
+<label class="full">地址或位置提示<input name="addr" maxlength="220" placeholder="街道、门牌、楼层、附近地标"></label>
+<div class="grid"><label>菜系与类型<select id="preset"></select></label><label>门店属性<select name="chain"><option value="auto">自动识别</option><option value="yes">连锁店</option><option value="no">独立店</option><option value="unknown">待确认</option></select></label></div>
+<label class="full" id="brandBox">连锁品牌<input name="brand" list="brands" maxlength="100" placeholder="例如 星巴克，同品牌统一名称"><datalist id="brands"></datalist></label><p id="brandTip"></p><div id="dpOpts" hidden><label><input type="checkbox" id="autoDP"> 新增时自动查大众点评分店</label><small id="dpState"></small></div>
+<div class="grid"><label>类型（可自填） *<input list="types" name="cat" autocomplete="off" required maxlength="30" placeholder="选择或自填"><datalist id="types"></datalist></label><label>人均（元）<input type="number" min="0" max="999999" step="0.01" name="price" placeholder="可暂不填"></label>
+<label>打卡状态<select name="state"><option>想去</option><option>吃过</option><option>还想去</option></select></label><label>我的评分<select name="score"><option value="0">暂不评分</option><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></label></div>
+<label class="full">推荐菜<input name="dish" maxlength="300" placeholder="下次还想点什么？"></label>
+<label class="full">我的食记<textarea name="note" rows="3" maxlength="6000" placeholder="口味、排队、和谁来过，或者想去的理由…"></textarea></label>
+<div class="grid"><label>到访日期<input type="date" name="date"></label><label class="upload">照片（可选）<button type="button" id="upload">＋ 添加照片</button><input type="file" id="photo" hidden accept="image/jpeg,image/png,image/webp"></label></div>
+<div id="photoPreview" hidden><img alt="已选店铺照片"><button type="button" id="noPhoto">移除照片</button></div><p class="err" role="alert"></p></div>
+<div class="actions"><button type="button" id="cancel">取消</button><button class="red" id="save">保存食记</button></div></form></dialog>
+<dialog id="files"><div class="title"><h2>备份与恢复</h2><button class="close" aria-label="关闭">×</button></div><div class="formbody"><p id="summary"></p>
+<details id="regionSettings"><summary>大众点评 · 查询地区</summary>
+<p>打开大众点评，切换城市并搜索一次。粘贴搜索结果网址，或输入网址中 keyword 后的城市编号。仅保存在本机。</p>
+<label>点评城市编号或搜索网址<input id="dpRegion" type="text" maxlength="2048" placeholder="例如 1 或点评搜索结果网址"></label>
+<div class="actions"><button id="setRegion">保存地区</button><button id="noRegion">关闭查询</button><button id="defaultRegion">恢复默认</button></div>
+<p id="dpRegionInfo" role="status"></p></details><button class="red full" id="export">导出食记备份 · JSON</button><p>包含坐标、照片和文字。复制到另一台电脑后，可以在同一版本中导入。</p><button class="full" id="import">导入备份并合并</button><input type="file" id="file" hidden accept=".json,application/json"><p>同一条食记只保留较新版本，其他食记都会保留。导入前可以查看数量。</p><div id="merge" hidden><p id="mergeText"></p><button id="commit" class="red">确认合并</button></div><p class="err" role="alert"></p><hr><p>离线地图来自 OpenStreetMap 上海摘录，底图采用 WGS84 经纬度。店名与分类供查找，营业状况请以现场为准。浏览器数据清理、文件移动或更换浏览器可能使本地记录不可见，请定期导出。</p><button class="link" id="rawMap">另存公开底图数据 · ODbL（不含食记）</button><p>城市食记 · GPL-3.0-only · 不提供担保 · <a href="https://github.com/jernrev-alt/city-food-atlas" target="_blank" rel="noreferrer">源代码与许可</a></p></div></dialog>
+<dialog id="brandsView"><div class="title"><h2>我的连锁品牌</h2><button class="close" aria-label="关闭">×</button></div><div class="formbody" id="groups"></div></dialog>
+<dialog id="sharing"><div class="title"><h2>分享一份美食地图</h2><button class="close" aria-label="关闭">×</button></div>
+<div class="formbody"><p>朋友可以在自己的副本中增删店铺、编辑和再次分享。双方的修改互不影响。</p>
+<div class="selection"><strong id="shareCount"></strong><button id="chooseAll" class="link">全选</button><button id="useFiltered" class="link">选中筛选结果</button><button id="uncheck" class="link">清空</button></div>
+<div id="shareList"></div><p>包含店名、位置、类型、连锁品牌、价格、评分和推荐菜。下方内容按需加入。</p>
+<div class="checks"><label><input type="checkbox" id="withNote">文字笔记</label><label><input type="checkbox" id="withPhoto">照片</label><label><input type="checkbox" id="withAddr">地址提示</label></div><p>不会包含到访日期、打卡状态或搜索起点。生成的文件可被转发，请检查所选内容。</p></div>
+<div class="actions"><label class="shareType"><input id="editableShare" type="checkbox" checked> 允许编辑副本</label><button id="downloadShare" class="red">生成分享网页</button></div></dialog>
+<dialog id="branchInbox"><div class="title"><h2>点评分店</h2><button class="close">×</button></div><div class="formbody"><div id="branchStatus"></div><div id="pendingPlaces"></div></div></dialog><div role="status" id="toast"></div>
+<script id="localGuide" type="application/json">[]</script>
+<script id="sharedData" type="application/json">null</script>
+<script type="application/octet-stream" id="packed">%%MAP%%</script>
+<script>%%JS%%</script></body></html>

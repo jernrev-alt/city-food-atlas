@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+.venv/
+build/
+*.osm
+*.pbf
+*.gz
+*.log
+*.zip
+*.json
+!manifest.json
+*分享*.html
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.env
